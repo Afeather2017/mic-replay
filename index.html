@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>In-Ear Monitor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #e0e0e0;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            font-size: 0.85rem;
+            margin-bottom: 30px;
+        }
+
+        .audio-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+        }
+
+        .device {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .device-icon {
+            font-size: 2rem;
+        }
+
+        .device-label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .arrow {
+            font-size: 1.5rem;
+            color: #00d4ff;
+            animation: none;
+        }
+
+        .arrow.active {
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: translateX(0); }
+            50% { opacity: 1; transform: translateX(3px); }
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .main-button {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: #000;
+        }
+
+        .start-button:hover {
+            background: linear-gradient(135deg, #00e5ff, #00b3e6);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .stop-button {
+            background: linear-gradient(135deg, #ff4757, #cc0000);
+            color: #fff;
+        }
+
+        .stop-button:hover {
+            background: linear-gradient(135deg, #ff5c6b, #e60000);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(255, 71, 87, 0.4);
+        }
+
+        .main-button:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+        }
+
+        .volume-icon {
+            font-size: 1.2rem;
+        }
+
+        .volume-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #00d4ff;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .volume-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .volume-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #00d4ff;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .volume-value {
+            min-width: 45px;
+            text-align: right;
+            font-size: 0.9rem;
+            color: #00d4ff;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #444;
+            transition: all 0.3s ease;
+        }
+
+        .status-dot.active {
+            background: #00ff88;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        .latency-info {
+            color: #888;
+        }
+
+        .mute-button {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #e0e0e0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+        }
+
+        .mute-button:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .mute-button.muted {
+            background: rgba(255, 71, 87, 0.3);
+            border-color: rgba(255, 71, 87, 0.5);
+        }
+
+        .warning {
+            margin-top: 20px;
+            padding: 12px 16px;
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 8px;
+            font-size: 0.75rem;
+            color: #ffc107;
+            text-align: center;
+        }
+
+        .level-meter {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .level-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00ff88, #00d4ff, #ffcc00, #ff4757);
+            border-radius: 4px;
+            transition: width 0.05s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>In-Ear Monitor</h1>
+        <p class="subtitle">Real-time audio pass-through</p>
+
+        <div class="audio-flow">
+            <div class="device">
+                <span class="device-icon">🎤</span>
+                <span class="device-label">Mic</span>
+            </div>
+            <span class="arrow" id="arrow">→</span>
+            <div class="device">
+                <span class="device-icon">🎧</span>
+                <span class="device-label">Phones</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="mainButton" class="main-button start-button">Start Monitoring</button>
+
+            <div class="volume-control">
+                <span class="volume-icon">🔊</span>
+                <input type="range" id="volumeSlider" class="volume-slider" min="0" max="100" value="75">
+                <span class="volume-value" id="volumeValue">75%</span>
+            </div>
+
+            <div class="status-row">
+                <div class="status-indicator">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="statusText">Standby</span>
+                </div>
+                <span class="latency-info" id="latencyInfo">Latency: --</span>
+            </div>
+
+            <div class="level-meter">
+                <div class="level-bar" id="levelBar"></div>
+            </div>
+        </div>
+
+        <p class="warning">⚠️ Use headphones only to prevent audio feedback loops</p>
+    </div>
+
+    <script>
+        let audioContext = null;
+        let mediaStream = null;
+        let sourceNode = null;
+        let gainNode = null;
+        let analyserNode = null;
+        let isMonitoring = false;
+        let isMuted = false;
+        let animationId = null;
+
+        const mainButton = document.getElementById('mainButton');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeValue = document.getElementById('volumeValue');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const latencyInfo = document.getElementById('latencyInfo');
+        const arrow = document.getElementById('arrow');
+        const levelBar = document.getElementById('levelBar');
+
+        mainButton.addEventListener('click', toggleMonitoring);
+        volumeSlider.addEventListener('input', handleVolumeChange);
+
+        async function toggleMonitoring() {
+            if (!isMonitoring) {
+                await startMonitoring();
+            } else {
+                stopMonitoring();
+            }
+        }
+
+        async function startMonitoring() {
+            try {
+                mainButton.disabled = true;
+                statusText.textContent = 'Requesting mic...';
+
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false,
+                        latency: 0
+                    }
+                });
+
+                audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                    latencyHint: 'interactive'
+                });
+
+                sourceNode = audioContext.createMediaStreamSource(mediaStream);
+                gainNode = audioContext.createGain();
+                analyserNode = audioContext.createAnalyser();
+
+                analyserNode.fftSize = 256;
+                analyserNode.smoothingTimeConstant = 0.8;
+
+                sourceNode.connect(gainNode);
+                gainNode.connect(analyserNode);
+
+                gainNode.gain.value = volumeSlider.value / 100;
+
+                await audioContext.resume();
+                analyserNode.connect(audioContext.destination);
+
+                isMonitoring = true;
+                updateUI(true);
+                updateLevelMeter();
+                estimateLatency();
+
+            } catch (err) {
+                console.error('Error starting monitoring:', err);
+                statusText.textContent = 'Error: ' + (err.name === 'NotAllowedError' ? 'Mic denied' : err.message);
+                mainButton.disabled = false;
+            }
+        }
+
+        function stopMonitoring() {
+            if (sourceNode) {
+                sourceNode.disconnect();
+                sourceNode = null;
+            }
+
+            if (gainNode) {
+                gainNode.disconnect();
+                gainNode = null;
+            }
+
+            if (analyserNode) {
+                analyserNode.disconnect();
+                analyserNode = null;
+            }
+
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+
+            if (audioContext) {
+                audioContext.close();
+                audioContext = null;
+            }
+
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+
+            isMonitoring = false;
+            levelBar.style.width = '0%';
+            updateUI(false);
+        }
+
+        function updateUI(active) {
+            mainButton.disabled = false;
+
+            if (active) {
+                mainButton.textContent = 'Stop Monitoring';
+                mainButton.className = 'main-button stop-button';
+                statusDot.classList.add('active');
+                statusText.textContent = 'Monitoring';
+                arrow.classList.add('active');
+            } else {
+                mainButton.textContent = 'Start Monitoring';
+                mainButton.className = 'main-button start-button';
+                statusDot.classList.remove('active');
+                statusText.textContent = 'Standby';
+                arrow.classList.remove('active');
+                latencyInfo.textContent = 'Latency: --';
+            }
+        }
+
+        function handleVolumeChange(e) {
+            const value = e.target.value;
+            volumeValue.textContent = value + '%';
+
+            if (gainNode) {
+                gainNode.gain.value = value / 100;
+            }
+        }
+
+        function estimateLatency() {
+            if (audioContext && audioContext.baseLatency !== undefined) {
+                const baseLatency = (audioContext.baseLatency * 1000).toFixed(0);
+                const outputLatency = (audioContext.outputLatency * 1000).toFixed(0);
+                latencyInfo.textContent = `Latency: ~${baseLatency}ms`;
+            } else {
+                latencyInfo.textContent = 'Latency: ~10-20ms';
+            }
+        }
+
+        function updateLevelMeter() {
+            if (!isMonitoring || !analyserNode) return;
+
+            const dataArray = new Uint8Array(analyserNode.frequencyBinCount);
+            analyserNode.getByteFrequencyData(dataArray);
+
+            let sum = 0;
+            for (let i = 0; i < dataArray.length; i++) {
+                sum += dataArray[i];
+            }
+            const average = sum / dataArray.length;
+            const level = Math.min(100, (average / 128) * 100);
+
+            levelBar.style.width = level + '%';
+
+            animationId = requestAnimationFrame(updateLevelMeter);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && isMonitoring) {
+                statusText.textContent = 'Paused (tab hidden)';
+            } else if (!document.hidden && isMonitoring) {
+                statusText.textContent = 'Monitoring';
+            }
+        });
+    </script>
+</body>
+</html>
